@@ -3,6 +3,7 @@ import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirnam
 import sys, json, numpy as np, time
 from pyproj import Transformer
 import fetch, detect
+detect.WATER_SCENE = _os.environ.get('WATER_SCENE') == '1'
 def process(bbox, year, chunk=0.01):
     lon0, lat0, lon1, lat1 = bbox; res = []
     lats = np.arange(lat0, lat1 - 1e-9, chunk); lons = np.arange(lon0, lon1 - 1e-9, chunk)

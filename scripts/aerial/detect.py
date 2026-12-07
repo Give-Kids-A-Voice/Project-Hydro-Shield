@@ -4,12 +4,18 @@ from scipy import ndimage as ndi
 PX_M2 = 0.36
 FEATS = ['GB', 'RB', 'NB', 'NG', 'GRrel', 'BRc', 'GRc', 'NGc', 'sceneBR', 'sceneBright', 'relBright', 'area_m2', 'R', 'G', 'B', 'N', 'sdB', 'maxB', 'bd', 'gd', 'nwi', 'bright', 'core_frac', 'extent', 'solidity',
          'elong', 'compact', 'ringNDVI', 'ringBright', 'ringBR', 'ringSdBright', 'edgeContrast']
+# Off by default so the CA/AZ/TX model sees exactly the features it was trained on; the Florida model turns it on.
+WATER_SCENE = False
 def scene(a):
     """Per-scene colour cast: median B-R, G-R, N-G and brightness over non-vegetated pixels (haze/colour balance differ by
     state, flight date and even within one NAIP year)."""
     R, G, B, N = [x.astype(np.float32) for x in a]
     m = ((N - R) / (N + R + 1) < 0.15) & (R + G + B > 30)
     if m.sum() < 1000: m = np.ones_like(m)
+    # Coastal and canal chunks (Florida): open water is also "non-vegetated" and drags the medians toward water colour,
+    # so pools stop standing out. When water is a large share of the mask, leave it out (water: NIR well below green).
+    w = m & (N < G)
+    if WATER_SCENE and w.sum() > 0.2 * m.sum() and (m & ~w).sum() >= 1000: m = m & ~w
     return dict(BR=float(np.median((B - R)[m])), GR=float(np.median((G - R)[m])), NG=float(np.median((N - G)[m])),
                 bright=float(np.median(((R + G + B) / 3)[m])))
 def masks(a, sc):

@@ -2,7 +2,7 @@
 
 Run (from the repo root; needs numpy scipy scikit-image scikit-learn rasterio pyproj torch(cpu)):
   python3 scripts/aerial/run_region.py <name> <lon0> <lat0> <lon1> <lat1> <naip-year> [--write docs/data/pools]
-      [--threshold 0.7] [--workdir /tmp/aerial-<name>]
+      [--threshold 0.7] [--workdir /tmp/aerial-<name>] [--model model|model_fl]
 
 What it does, per 0.01-degree chunk (about 1 x 1.1 km, read with a 40 m margin):
   1. Reads only that window of the NAIP 4-band COGs from Microsoft Planetary Computer (public, SAS-signed, no
@@ -30,11 +30,14 @@ import torch  # noqa: E402
 CHUNK, MARGIN = 0.01, 0.0004
 
 
-def load_models():
-    gbm = pickle.load(open(os.path.join(HERE, 'model', 'gbm.pkl'), 'rb'))
+def load_models(name='model'):
+    """model/ = CA/AZ/TX model. model_fl/ = Florida NAIP 2025 model (trained with detect.WATER_SCENE on; see README)."""
+    if name != 'model': detect.WATER_SCENE = True
+    d = os.path.join(HERE, name)
+    gbm = pickle.load(open(os.path.join(d, 'gbm.pkl'), 'rb'))
     nets = []
     for k in range(3):
-        m = cnn.Net(); m.load_state_dict(torch.load(os.path.join(HERE, 'model', f'cnn{k}.pt'))); m.eval(); nets.append(m)
+        m = cnn.Net(); m.load_state_dict(torch.load(os.path.join(d, f'cnn{k}.pt'))); m.eval(); nets.append(m)
     return gbm, nets
 
 
@@ -131,12 +134,13 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('name'); ap.add_argument('bbox', nargs=4, type=float); ap.add_argument('year', type=int)
     ap.add_argument('--write'); ap.add_argument('--threshold', type=float, default=0.7); ap.add_argument('--workdir')
+    ap.add_argument('--model', default='model', help='model folder: model (CA/AZ/TX) or model_fl (Florida 2025)')
     a = ap.parse_args(); bbox = tuple(a.bbox)
     wd = a.workdir or os.path.join('/tmp', 'aerial-' + a.name); os.makedirs(wd, exist_ok=True)
     ck = os.path.join(wd, 'chunks.jsonl'); done = {}
     if os.path.exists(ck):
         for line in open(ck): j = json.loads(line); done[tuple(j['bb'])] = j['det']
-    gbm, nets = load_models()
+    gbm, nets = load_models(a.model)
     items = naip.items(bbox, a.year)
     print(a.name, len(items), 'NAIP items for', a.year, file=sys.stderr)
     chunks = [(round(float(lo), 4), round(float(la), 4), round(float(min(lo + CHUNK, bbox[2])), 4), round(float(min(la + CHUNK, bbox[3])), 4))

@@ -133,3 +133,40 @@ Refresh: NAIP is reflown about every 2 years per state, so once a year is plenty
 committing, inspect a random contact sheet of ~50 detections (`train/audit.py`-style). Where a flight looks like
 Tracy 2022 (long blue shadows), raise `--threshold` to 0.8 or add a local training window. When a county later gets
 assessor pool records, the county builders rewrite those tiles and the `air` points there go away.
+
+
+## Florida, NAIP 2025 (`model_fl/`)
+
+The CA/AZ/TX model did poorly on Florida's 2025 flight: 0.3 m imagery flown in April (Lee, Collier) and October
+(parts of Charlotte), lots of open water, screen-caged pools, sport courts, and roofs still under storm tarps.
+Held-out Lee County windows: 91% of its detections were pools, but it found only 17% of pool parcels.
+
+Changes, all Florida-only (`run_region.py --model model_fl`; the default model and its features are unchanged):
+
+* **Water-aware scene colour** (`detect.WATER_SCENE`, turned on by `--model model_fl`). Scene medians used to include
+  open water, so in a mostly-bay or canal chunk pools no longer stood out and some chunks returned nothing. When water
+  (NIR below green) is over 20% of the non-vegetated pixels, it is left out of the scene medians.
+* **Training data** (`train/areas.py`, `train/train_fl.py`): the CA training windows, plus seven Lee County windows with
+  pool-flagged parcel polygons (Lee County Parcels, `POOL='Y'`), four Charlotte/Sarasota windows from the October
+  flight labelled from county pool points (the best-scoring candidate within 35 m of a point = pool; more than 60 m
+  from every point = not a pool), and 350 candidates checked by eye (`train/hand_labels.json`; counted 8x): tennis
+  and pickleball courts, ballfield dugouts, blue roofs and tarps, lake glare, container yards, and condo/HOA pools.
+  Large pool-coloured blobs outside pool parcels are not used as negatives, because condo and HOA pools usually sit
+  on a common parcel that is not flagged.
+* Use `--threshold 0.8` for new Florida points: precision matters more than recall for a gap-fill layer.
+
+Held-out results (never trained on), detections at 0.7:
+
+| windows | precision | recall | before (old model) |
+|---|---|---|---|
+| Lee, 7 parcel-polygon windows | 0.974 | 0.596 | 0.908 / 0.169 |
+| Charlotte Oct-2025, 2 county-point windows (35 m) | 0.92-0.96 | 0.58-0.66 | (not measured) |
+
+Recall is lower than in CA/AZ because many Florida pools are under screen cages; those homes have county pool
+records, and the aerial layer is only for gaps.
+
+**Tarp areas (Dec 2026).** Sanibel, Pine Island/St. James City, Fort Myers Beach, Port Charlotte and Punta Gorda had
+2023 air points, some of them storm tarps. Only the 1 km chunks holding those points were re-checked against 2025:
+a 2023 point stays if a 2025 candidate within 12 m scores at least 0.3 (the pool is still there), and new points
+need 0.8. Every drop and every addition was then checked by eye against the 2023 and 2025 photos; 18 drops were
+overruled (real pools) and 31 additions rejected (roofs, yards, a fountain, a parking lot, a boat yard).

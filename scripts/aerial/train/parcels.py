@@ -10,6 +10,7 @@ SRC = {
  'solano': dict(url='https://services2.arcgis.com/SCn6czzcqKAFwdGU/arcgis/rest/services/Parcels_Public_Aumentum/FeatureServer/0', where="pool='YS'"),
  'maricopa': dict(url='https://services.arcgis.com/ykpntM6e3tHvzKRJ/arcgis/rest/services/Parcel_Data_View/FeatureServer/0', where="Pool='YES'"),
  'collin': dict(url='https://services2.arcgis.com/uXyoacYrZTPTKD3R/arcgis/rest/services/CCAD_Parcel_Feature_Set/FeatureServer/4', where="imprvPoolFlag='T'"),
+ 'lee': dict(url='https://services2.arcgis.com/LvWGAAhHwbCJ2GMP/arcgis/rest/services/Lee_County_Parcels/FeatureServer/0', where="POOL='Y'"),
  'riverside': dict(url='https://gis.countyofriverside.us/arcgis_mapping/rest/services/OpenData/Assessor/MapServer/50', key='APN',
                    table='https://gis.countyofriverside.us/arcgis_mapping/rest/services/OpenData/Assessor/MapServer/80', tkey='PIN', twhere="HAS_POOL='1'"),
 }

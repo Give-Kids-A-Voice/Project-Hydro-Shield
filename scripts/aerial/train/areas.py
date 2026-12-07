@@ -14,4 +14,38 @@ AREAS = {
  'so_vacaville': ('solano', (-121.99, 38.38, -121.97, 38.40), 2022, 'test'),
  'az_scottsdale':('maricopa', (-111.97, 33.63, -111.95, 33.65), 2023, 'test'),
  'tx_plano':     ('collin', (-96.77, 33.03, -96.75, 33.05), 2022, 'test'),
+
+ # Florida, NAIP 2025 (0.3 m, spring flight; Lee County pool-flagged parcels). Includes post-Ian/Milton damage areas.
+ 'fl_capecoral_se':('lee', (-81.96, 26.56, -81.94, 26.58), 2025, 'train'),
+ 'fl_capecoral_nw':('lee', (-82.02, 26.68, -82.00, 26.70), 2025, 'train'),
+ 'fl_cypresslake': ('lee', (-81.88, 26.52, -81.86, 26.54), 2025, 'train'),
+ 'fl_lehigh':      ('lee', (-81.64, 26.60, -81.62, 26.62), 2025, 'train'),
+ 'fl_bonita':      ('lee', (-81.79, 26.34, -81.77, 26.36), 2025, 'train'),
+ 'fl_sanibel_e':   ('lee', (-82.06, 26.43, -82.04, 26.45), 2025, 'train'),
+ 'fl_fmbeach':     ('lee', (-81.93, 26.42, -81.91, 26.44), 2025, 'train'),
+ 'fl_capecoral_sw':('lee', (-81.99, 26.60, -81.97, 26.62), 2025, 'test'),
+ 'fl_capecoral_n': ('lee', (-81.97, 26.70, -81.95, 26.72), 2025, 'test'),
+ 'fl_estero':      ('lee', (-81.82, 26.43, -81.80, 26.45), 2025, 'test'),
+ 'fl_sanibel_w':   ('lee', (-82.09, 26.42, -82.07, 26.44), 2025, 'test'),
+ 'fl_lehigh2':     ('lee', (-81.61, 26.57, -81.59, 26.59), 2025, 'test'),
+ 'fl_iona':        ('lee', (-81.92, 26.50, -81.90, 26.52), 2025, 'test'),
+ 'fl_pineisland':  ('lee', (-82.13, 26.58, -82.11, 26.60), 2025, 'test'),
+ # Charlotte County 2025 (no pool polygons): hand-labelled by eye from image crops, for hard negatives.
+ 'fl_ch_rotonda':  (None, (-82.29, 26.87, -82.27, 26.89), 2025, 'label'),
+ 'fl_ch_deepcreek':(None, (-81.99, 26.97, -81.97, 26.99), 2025, 'label'),
+ 'fl_ch_gulfcove': (None, (-82.23, 26.88, -82.21, 26.90), 2025, 'label'),
+ 'fl_ch_pcnorth':  (None, (-82.15, 27.06, -82.13, 27.08), 2025, 'label'),
+ 'fl_ch_englewood':(None, (-82.36, 26.95, -82.34, 26.97), 2025, 'label'),
+ 'fl_burntstore':  (None, (-82.05, 26.75, -82.03, 26.77), 2025, 'label'),
+ 'fl_northport':   (None, (-82.18, 27.07, -82.16, 27.09), 2025, 'label'),
+ 'fl_venice':      (None, (-82.44, 27.08, -82.42, 27.10), 2025, 'label'),
+ # Charlotte County, NAIP Oct 2025 flight (different season/sun from Lee's April flight). No polygons: labels from
+ # county pool points (parcel centroids) - see train_fl.py 'ptrain'. Chosen not to overlap the tarp-area test chunks.
+ 'fl_ch_oct1':     ('chpts', (-82.10, 27.00, -82.08, 27.02), 2025, 'ptrain'),
+ 'fl_ch_oct2':     ('chpts', (-82.12, 26.96, -82.10, 26.98), 2025, 'ptrain'),
+ 'fl_ch_oct3':     ('chpts', (-82.18, 27.08, -82.16, 27.10), 2025, 'ptrain'),
+ 'fl_ch_oct4':     ('chpts', (-82.10, 26.92, -82.08, 26.94), 2025, 'ptrain'),
+ 'fl_ch_oct_t1':   ('chpts', (-82.10, 26.96, -82.08, 26.98), 2025, 'ptest'),
+ 'fl_ch_oct_t2':   ('chpts', (-82.16, 26.94, -82.14, 26.96), 2025, 'ptest'),
+ 'fl_capecoral_se23':('lee', (-81.96, 26.56, -81.94, 26.58), 2023, 'none'),
 }

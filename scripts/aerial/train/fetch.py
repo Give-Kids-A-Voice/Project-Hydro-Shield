@@ -7,8 +7,9 @@ def mosaic(bbox, year, state=None):
     if not fs: raise SystemExit('no items')
     # one CRS: pick the item covering the bbox center's zone (most common epsg)
     from collections import Counter
-    epsg = Counter(f['properties']['proj:epsg'] for f in fs).most_common(1)[0][0]
-    fs = [f for f in fs if f['properties']['proj:epsg'] == epsg]
+    pj = lambda f: f['properties']['proj:epsg'] if 'proj:epsg' in f['properties'] else int(str(f['properties']['proj:code']).split(':')[-1])
+    epsg = Counter(pj(f) for f in fs).most_common(1)[0][0]
+    fs = [f for f in fs if pj(f) == epsg]
     out = []
     for f in fs:
         a, tr, crs, res = naip.read(f, bbox)
