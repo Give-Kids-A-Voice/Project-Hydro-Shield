@@ -217,3 +217,8 @@ __marimo__/
 # Streamlit
 .streamlit/secrets.toml
 docs/data/water/
+
+# aerial training working files (re-creatable)
+scripts/aerial/train/cand/
+scripts/aerial/train/cand_old/
+scripts/aerial/train/parcels/
