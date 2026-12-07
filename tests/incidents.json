@@ -1,0 +1,175 @@
+{
+ "about": "Places in Florida where a child drowned, as located from local news reports (block, intersection or complex level). Used only to test that the live map shows that kind of water there. No names, ages, dates or links on purpose: the sources are kept outside the repo. Never show these points on the site.",
+ "incidents": [
+  {
+   "id": "P1",
+   "place": "Clermont",
+   "county": "Lake",
+   "water": "pool",
+   "lat": 28.3659,
+   "lon": -81.66209,
+   "located": "block",
+   "radius_m": 150
+  },
+  {
+   "id": "P2",
+   "place": "Kissimmee (resort community pool)",
+   "county": "Osceola",
+   "water": "pool",
+   "lat": 28.32725,
+   "lon": -81.4544,
+   "located": "block",
+   "radius_m": 150
+  },
+  {
+   "id": "P3",
+   "place": "Maitland",
+   "county": "Seminole",
+   "water": "pool",
+   "lat": 28.64254,
+   "lon": -81.33516,
+   "located": "block",
+   "radius_m": 150
+  },
+  {
+   "id": "P4",
+   "place": "North Lauderdale",
+   "county": "Broward",
+   "water": "pool",
+   "lat": 26.2069,
+   "lon": -80.20894,
+   "located": "block",
+   "radius_m": 150
+  },
+  {
+   "id": "P5",
+   "place": "Port St. Lucie (above-ground pool)",
+   "county": "St. Lucie",
+   "water": "pool",
+   "lat": 27.24856,
+   "lon": -80.40489,
+   "located": "block",
+   "radius_m": 150
+  },
+  {
+   "id": "P6",
+   "place": "Port St. Lucie",
+   "county": "St. Lucie",
+   "water": "pool",
+   "lat": 27.26963,
+   "lon": -80.36069,
+   "located": "block",
+   "radius_m": 150
+  },
+  {
+   "id": "P7",
+   "place": "South Gulf Cove / Port Charlotte",
+   "county": "Charlotte",
+   "water": "pool",
+   "lat": 26.89608,
+   "lon": -82.21051,
+   "located": "street",
+   "radius_m": 250
+  },
+  {
+   "id": "W1",
+   "place": "Palm Harbor (apartment complex)",
+   "county": "Pinellas",
+   "water": "pond",
+   "lat": 28.10694,
+   "lon": -82.6926,
+   "located": "block",
+   "radius_m": 300
+  },
+  {
+   "id": "W2",
+   "place": "Rockledge (apartment complex)",
+   "county": "Brevard",
+   "water": "pond",
+   "lat": 28.26743,
+   "lon": -80.72096,
+   "located": "street",
+   "radius_m": 400
+  },
+  {
+   "id": "W3",
+   "place": "Northdale / Carrollwood (apartment complex)",
+   "county": "Hillsborough",
+   "water": "pond",
+   "lat": 28.10546,
+   "lon": -82.50686,
+   "located": "intersection",
+   "radius_m": 300
+  },
+  {
+   "id": "W4",
+   "place": "Jacksonville Northside (townhomes)",
+   "county": "Duval",
+   "water": "pond",
+   "lat": 30.49752,
+   "lon": -81.62683,
+   "located": "place",
+   "radius_m": 300
+  },
+  {
+   "id": "W5",
+   "place": "Riverview",
+   "county": "Hillsborough",
+   "water": "pond",
+   "lat": 27.87558,
+   "lon": -82.36799,
+   "located": "block",
+   "radius_m": 300
+  },
+  {
+   "id": "W6",
+   "place": "Plantation (apartment complex)",
+   "county": "Broward",
+   "water": "pond",
+   "lat": 26.14392,
+   "lon": -80.29391,
+   "located": "block",
+   "radius_m": 300
+  },
+  {
+   "id": "W7",
+   "place": "Orlando, Research Park",
+   "county": "Orange",
+   "water": "pond",
+   "lat": 28.58884,
+   "lon": -81.19321,
+   "located": "block",
+   "radius_m": 300
+  },
+  {
+   "id": "W8",
+   "place": "Kissimmee (resort)",
+   "county": "Osceola",
+   "water": "pond",
+   "lat": 28.32941,
+   "lon": -81.5978,
+   "located": "place",
+   "radius_m": 300
+  },
+  {
+   "id": "W9",
+   "place": "Jacksonville Southside (apartment complex)",
+   "county": "Duval",
+   "water": "pond",
+   "lat": 30.26212,
+   "lon": -81.59424,
+   "located": "street",
+   "radius_m": 400
+  },
+  {
+   "id": "C1",
+   "place": "Cape Coral",
+   "county": "Lee",
+   "water": "canal",
+   "lat": 26.68862,
+   "lon": -81.94597,
+   "located": "intersection",
+   "radius_m": 200
+  }
+ ]
+}

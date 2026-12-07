@@ -1,0 +1,40 @@
+# Daily check of the live site (tests/live_check.mjs): the page and scripts load, and at every place in
+# tests/incidents.json (Florida child drownings from news reports) the map shows that kind of water.
+# On failure it opens (or comments on) an issue labelled "live-check", which emails the repo's watchers.
+# Read-only for the site and data; it only writes issues.
+name: Live site check
+on:
+  schedule:
+    - cron: '17 11 * * *'   # 6:17 am Eastern
+  workflow_dispatch:
+  workflow_run:
+    workflows: ['Build water tiles and publish site']
+    types: [completed]
+permissions:
+  contents: read
+  issues: write
+concurrency: { group: live-check, cancel-in-progress: false }
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Wait for the deploy to settle
+        if: github.event_name == 'workflow_run'
+        run: sleep 120
+      - name: Run live check
+        id: run
+        run: |
+          set -o pipefail
+          node tests/live_check.mjs | tee result.txt
+      - name: Report failure as an issue
+        if: failure()
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          gh label create live-check --color B60205 --description 'Daily live site check failed' 2>/dev/null || true
+          body="$(printf 'The daily live check failed (%s).\n\n```\n%s\n```\nRun: %s/%s/actions/runs/%s' "$(date -u)" "$(cat result.txt 2>/dev/null | tail -40)" "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID")"
+          n=$(gh issue list --label live-check --state open --json number -q '.[0].number')
+          if [ -n "$n" ]; then gh issue comment "$n" --body "$body"; else gh issue create --title 'Live site check failed' --label live-check --body "$body"; fi
