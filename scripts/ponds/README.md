@@ -15,3 +15,16 @@ and USGS. This finds standing water in USDA NAIP photos and keeps only ponds tha
 4. `psheet.py`: 48-sample review sheet (random.seed(7)) with outlines. Every area is reviewed by eye.
 5. `pond_write.py <workdir> [bad sheet indices]`: writes docs/data/ponds/<y>_<x>.json ({"i", "g": [ring]}).
    The page shows them as "Pond (aerial estimate)" with a "may be wrong; please verify" note.
+
+## Florida-wide scan (Dec 2026)
+
+`.github/workflows/pond-scan.yml` (manual) runs `pond_shard.py` over every Florida 0.05-degree tile with >= 50 county
+pool records, in 20 parallel jobs; results are artifacts only. Then, in `review/`:
+
+```
+python3 collect.py batch <artifact_dir>   # merge, drop ponds already published (centre within 25 m)
+python3 filter.py batch                   # drop shade cloth over nurseries: no vegetation and dark NIR around it
+python3 inside_filter.py batch            # drop dark patches inside mapped lakes (clipped lake rings closed)
+python3 ../psheet.py batch 2025 sheet.png # 48-pond sample: look at every one
+python3 ../pond_write.py batch <bad sample indices>
+```
