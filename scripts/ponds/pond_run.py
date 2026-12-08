@@ -12,7 +12,7 @@ from pyproj import Transformer
 from shapely.geometry import Polygon, Point
 from shapely.strtree import STRtree
 from skimage import measure
-thr = 0.7; yr = 2025; tree = None
+thr = 0.7; yr = 2025; tree = None; LAST_ERR = []
 
 def setup(x0, y0, x1, y1, year, threshold=0.7):
     """Load mapped water for the box (used by chunk()). Call before chunk() when importing this module."""
@@ -23,13 +23,16 @@ def setup(x0, y0, x1, y1, year, threshold=0.7):
 def chunk(c, pad=0.0):
     # pad > 0: re-read with a margin so ponds crossing the chunk edge get their whole outline (not a straight cut)
     cx, cy = c; bb = (cx - pad, cy - pad, cx + bd.STEP + pad, cy + bd.STEP + pad)
-    for t in range(3):
+    for t in range(5):
         try:
             fs = naip.items(bb, yr)
             if not fs: return []
             a, tr, crs, res = naip.read(fs[0], bb); break
-        except Exception:
-            if t == 2: return None
+        except Exception as e:
+            if t == 4:
+                if not LAST_ERR: LAST_ERR.append(repr(e)); print('chunk read failed:', repr(e)[:300], flush=True)
+                return None
+            import time; time.sleep(3 * 2 ** t)
     if a.shape[0] < 4 or a.size == 0: return []
     if res < 0.5:
         H, W = a.shape[1] // 2 * 2, a.shape[2] // 2 * 2

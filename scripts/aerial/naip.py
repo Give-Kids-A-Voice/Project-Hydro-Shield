@@ -1,7 +1,7 @@
 """NAIP windowed reads from Microsoft Planetary Computer STAC (collection "naip"; public, SAS-signed COGs, no account).
 Only the window needed is range-read from each cloud-optimised GeoTIFF; nothing is saved to disk."""
 import json, os, time, urllib.request, numpy as np
-os.environ.setdefault("CURL_CA_BUNDLE", "/root/.ccr/ca-bundle.crt")
+if os.path.exists("/root/.ccr/ca-bundle.crt"): os.environ.setdefault("CURL_CA_BUNDLE", "/root/.ccr/ca-bundle.crt")  # this workspace's proxy only
 os.environ.setdefault("GDAL_DISABLE_READDIR_ON_OPEN", "EMPTY_DIR")
 os.environ.setdefault("GDAL_HTTP_MULTIRANGE", "YES")
 os.environ.setdefault("GDAL_HTTP_MERGE_CONSECUTIVE_RANGES", "YES")

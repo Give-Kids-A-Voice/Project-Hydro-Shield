@@ -32,7 +32,7 @@ jobs:
           pip install -q numpy==2.5.3 rasterio==1.5.2 scikit-learn==1.9.1 scikit-image==0.26.0 scipy==1.18.1 shapely==2.2.0 pyproj==3.8.0 pillow
       - name: Scan
         timeout-minutes: 330
-        run: python3 scripts/ponds/pond_shard.py ${{ matrix.shard }} ${{ inputs.shards }} out --year ${{ inputs.year }} || true
+        run: python3 scripts/ponds/pond_shard.py ${{ matrix.shard }} ${{ inputs.shards }} out --year ${{ inputs.year }} --skip scripts/ponds/scan_done_${{ inputs.year }}.txt || true
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: 'pond-scan-${{ matrix.shard }}', path: out, retention-days: 14 }

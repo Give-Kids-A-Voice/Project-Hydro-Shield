@@ -13,6 +13,8 @@ REPO = os.path.abspath(os.path.join(HERE, '..', '..'))
 shard, nsh, out = int(sys.argv[1]), int(sys.argv[2]), sys.argv[3]
 MINP = int(sys.argv[sys.argv.index('--min-pools') + 1]) if '--min-pools' in sys.argv else 50
 YEAR = int(sys.argv[sys.argv.index('--year') + 1]) if '--year' in sys.argv else 2025
+# tiles already scanned cleanly in an earlier run (one per line)
+SKIP = set(open(sys.argv[sys.argv.index('--skip') + 1]).read().split()) if '--skip' in sys.argv else set()
 os.makedirs(out, exist_ok=True)
 
 def tiles():
@@ -23,7 +25,7 @@ def tiles():
         if sum(1 for p in json.load(open(f)) if len(p) == 2) >= MINP: t.append(k)
     return t
 
-T = tiles(); mine = [k for i, k in enumerate(T) if i % nsh == shard]
+T = [k for k in tiles() if k not in SKIP]; mine = [k for i, k in enumerate(T) if i % nsh == shard]
 print(f'shard {shard}/{nsh}: {len(mine)} of {len(T)} tiles', flush=True)
 for j, k in enumerate(mine):
     if os.path.exists(f'{out}/{k}.done'): continue
@@ -34,6 +36,8 @@ for j, k in enumerate(mine):
     with open(f'{out}/{k}.jsonl', 'w') as o:
         for r in res:
             for p in (r or []): o.write(json.dumps(p) + '\n')
-    open(f'{out}/{k}.done', 'w').write(json.dumps({'chunks': len(cs), 'failed': sum(r is None for r in res)}))
+    nf = sum(r is None for r in res)
+    # only a clean tile counts as done; a tile with failed chunks is scanned again next run
+    open(f'{out}/{k}.done' if nf == 0 else f'{out}/{k}.partial', 'w').write(json.dumps({'chunks': len(cs), 'failed': nf}))
     print(f'{j + 1}/{len(mine)} {k}: {sum(len(r or []) for r in res)} unmapped ponds', flush=True)
 print('SHARD DONE', flush=True)
