@@ -1,0 +1,38 @@
+# Manual-only: full aerial pond scan of Florida's residential tiles, split across parallel jobs.
+# Produces artifacts only (pond-scan-<shard>). Nothing is committed or published: results are reviewed by eye and
+# written with scripts/ponds/pond_write.py in a normal commit.
+name: Pond scan (manual)
+on:
+  workflow_dispatch:
+    inputs:
+      shards: { description: 'number of parallel jobs (max 20)', default: '20' }
+      year: { description: 'NAIP year', default: '2025' }
+permissions:
+  contents: read
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs: { list: '${{ steps.m.outputs.list }}' }
+    steps:
+      - id: m
+        run: echo "list=$(python3 -c "import json;print(json.dumps(list(range(int('${{ inputs.shards }}')))))")" >> "$GITHUB_OUTPUT"
+  scan:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix: { shard: '${{ fromJson(needs.plan.outputs.list) }}' }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.13' }
+      - run: |
+          pip install -q torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -q numpy==2.5.3 rasterio==1.5.2 scikit-learn==1.9.1 scikit-image==0.26.0 scipy==1.18.1 shapely==2.2.0 pyproj==3.8.0 pillow
+      - name: Scan
+        timeout-minutes: 330
+        run: python3 scripts/ponds/pond_shard.py ${{ matrix.shard }} ${{ inputs.shards }} out --year ${{ inputs.year }} || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'pond-scan-${{ matrix.shard }}', path: out, retention-days: 14 }

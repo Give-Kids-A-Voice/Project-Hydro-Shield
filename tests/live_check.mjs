@@ -86,7 +86,7 @@ async function elementsAt(lat, lon, rad) {
   }
   for (const k of keys) {
     const a = await get(BASE + 'data/ponds/' + k + '.json', 'json');
-    if (a) add(a.map((f) => ({ i: f.i, g: f.g, t: { natural: 'water', water: 'pond' } })));
+    if (a) add(a.map((f) => ({ i: f.i, g: f.g, t: { natural: 'water', water: 'pond', name: 'Pond (aerial estimate)' } })));
   }
   let n = 0;
   for (const k of keys) {
@@ -102,7 +102,7 @@ for (const inc of incidents) {
     const hz = HS.hazards({ elements }, inc.lat, inc.lon, inc.radius_m);
     const hit = hz.find((h) => MATCH[inc.water].has(h.cls));
     const ok = !!hit && covered > 0;
-    rows.push({ id: inc.id, place: inc.place, water: inc.water, ok, nearest: hit ? Math.round(hit.dist) + ' m (' + hit.cls + ')' : 'none within ' + inc.radius_m + ' m', all: hz.length });
+    rows.push({ id: inc.id, place: inc.place, water: inc.water, ok, nearest: hit ? Math.round(hit.dist) + ' m (' + hit.cls + (/aerial/.test(hit.name) ? ', aerial' : '') + ')' : 'none within ' + inc.radius_m + ' m', all: hz.length });
     if (!covered) problems.push(inc.id + ' ' + inc.place + ': no water tiles at all (data missing?)');
     else if (!hit) problems.push(inc.id + ' ' + inc.place + ': the map shows no ' + inc.water + ' within ' + inc.radius_m + ' m');
   } catch (e) {

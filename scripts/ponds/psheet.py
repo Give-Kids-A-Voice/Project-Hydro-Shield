@@ -1,7 +1,7 @@
 """python3 psheet.py <workdir> <year> <out.png>: all (<=48, seed 7) unmapped ponds with outline drawn on ~150 m NAIP chips."""
-import sys,json,random,numpy as np
+import sys, os,json,random,numpy as np
 from concurrent.futures import ThreadPoolExecutor
-sys.path.insert(0,'/home/claude/project-hydro-shield/scripts/aerial'); import naip
+sys.path.insert(0,os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','aerial')); import naip
 from PIL import Image,ImageDraw
 wd,yr,out=sys.argv[1],int(sys.argv[2]),sys.argv[3]
 P=[json.loads(l) for l in open(wd+'/ponds.jsonl')]

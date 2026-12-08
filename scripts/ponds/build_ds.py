@@ -5,7 +5,7 @@ within 30 m. Blobs in between (edges of mapped water, partly mapped) are left ou
 """
 import sys, os, json, math, random, numpy as np
 from concurrent.futures import ThreadPoolExecutor
-sys.path.insert(0, '/home/claude/project-hydro-shield/scripts/aerial'); sys.path.insert(0, '/home/claude/news')
+_H = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(_H, '..', 'aerial')); sys.path.insert(0, _H)
 import naip
 from scipy import ndimage
 from pyproj import Transformer

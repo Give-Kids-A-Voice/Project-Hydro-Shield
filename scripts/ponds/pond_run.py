@@ -5,17 +5,20 @@ model (GBM + 3 CNNs, model/); keep score >= thr whose centre has no mapped water
 [lat, lon, area_m2, score, outline [[lat, lon], ...]]."""
 import sys, os, json, math, numpy as np
 from concurrent.futures import ThreadPoolExecutor
-sys.path.insert(0, '/home/claude/ponds')
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build_ds as bd, naip
 from score import score
 from pyproj import Transformer
 from shapely.geometry import Polygon, Point
 from shapely.strtree import STRtree
 from skimage import measure
-name = sys.argv[1]; x0, y0, x1, y1 = map(float, sys.argv[2:6]); yr = int(sys.argv[6])
-thr = float(sys.argv[sys.argv.index('--thr') + 1]) if '--thr' in sys.argv else 0.7
-os.makedirs(name, exist_ok=True)
-polys = bd.mapped_polys(x0, y0, x1, y1); tree = STRtree(polys) if polys else None
+thr = 0.7; yr = 2025; tree = None
+
+def setup(x0, y0, x1, y1, year, threshold=0.7):
+    """Load mapped water for the box (used by chunk()). Call before chunk() when importing this module."""
+    global tree, yr, thr
+    yr, thr = year, threshold
+    polys = bd.mapped_polys(x0, y0, x1, y1); tree = STRtree(polys) if polys else None
 
 def chunk(c, pad=0.0):
     # pad > 0: re-read with a margin so ponds crossing the chunk edge get their whole outline (not a straight cut)
@@ -60,19 +63,23 @@ def chunk(c, pad=0.0):
     if edge and pad == 0: return chunk(c, 0.003)
     return out
 
-done = set(); outf = name + '/chunks.jsonl'
-if os.path.exists(outf):
-    for l in open(outf): done.add(tuple(json.loads(l)['c']))
-cs = [(round(x, 4), round(y, 4)) for y in np.arange(y0, y1, bd.STEP) for x in np.arange(x0, x1, bd.STEP)]
-todo = [c for c in cs if c not in done]
-print(f'{name}: {len(cs)} chunks, {len(todo)} to do', flush=True)
-with open(outf, 'a') as o, ThreadPoolExecutor(3) as ex:
-    for i, (c, r) in enumerate(zip(todo, ex.map(chunk, todo))):
-        if r is None: print('chunk failed', c, flush=True); continue
-        o.write(json.dumps({'c': c, 'p': r}) + '\n'); o.flush()
-        if i % 25 == 0: print(f'{i}/{len(todo)}', flush=True)
-P = [p for l in open(outf) for p in json.loads(l)['p']]
-with open(name + '/ponds.jsonl', 'w') as o:
-    for p in P: o.write(json.dumps(p) + '\n')
-if len(done) + len(todo) == len(cs): open(name + '/DONE', 'w').write('')
-print(f'{name}: {len(P)} unmapped ponds', flush=True)
+if __name__ == '__main__':
+    name = sys.argv[1]; x0, y0, x1, y1 = map(float, sys.argv[2:6])
+    setup(x0, y0, x1, y1, int(sys.argv[6]), float(sys.argv[sys.argv.index('--thr') + 1]) if '--thr' in sys.argv else 0.7)
+    os.makedirs(name, exist_ok=True)
+    done = set(); outf = name + '/chunks.jsonl'
+    if os.path.exists(outf):
+        for l in open(outf): done.add(tuple(json.loads(l)['c']))
+    cs = [(round(x, 4), round(y, 4)) for y in np.arange(y0, y1, bd.STEP) for x in np.arange(x0, x1, bd.STEP)]
+    todo = [c for c in cs if c not in done]
+    print(f'{name}: {len(cs)} chunks, {len(todo)} to do', flush=True)
+    with open(outf, 'a') as o, ThreadPoolExecutor(3) as ex:
+        for i, (c, r) in enumerate(zip(todo, ex.map(chunk, todo))):
+            if r is None: print('chunk failed', c, flush=True); continue
+            o.write(json.dumps({'c': c, 'p': r}) + '\n'); o.flush()
+            if i % 25 == 0: print(f'{i}/{len(todo)}', flush=True)
+    P = [p for l in open(outf) for p in json.loads(l)['p']]
+    with open(name + '/ponds.jsonl', 'w') as o:
+        for p in P: o.write(json.dumps(p) + '\n')
+    if len(done) + len(todo) == len(cs): open(name + '/DONE', 'w').write('')
+    print(f'{name}: {len(P)} unmapped ponds', flush=True)
