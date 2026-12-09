@@ -6,6 +6,8 @@ os.environ.setdefault("GDAL_DISABLE_READDIR_ON_OPEN", "EMPTY_DIR")
 os.environ.setdefault("GDAL_HTTP_MULTIRANGE", "YES")
 os.environ.setdefault("GDAL_HTTP_MERGE_CONSECUTIVE_RANGES", "YES")
 os.environ.setdefault("VSI_CACHE", "TRUE")
+os.environ.setdefault("GDAL_HTTP_TIMEOUT", "90")          # a stalled read must fail, not hang a scan for hours
+os.environ.setdefault("GDAL_HTTP_CONNECTTIMEOUT", "30")
 import rasterio
 from rasterio.windows import from_bounds
 from rasterio.warp import transform_bounds
