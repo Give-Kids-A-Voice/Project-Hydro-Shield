@@ -22,8 +22,11 @@ def tiles():
     for f in sorted(glob.glob(f'{REPO}/docs/data/pools/*.json')):
         k = os.path.basename(f)[:-5]; y, x = map(int, k.split('_')); la, lo = (y + .5) / 20, (x + .5) / 20
         if not (24.4 <= la <= 31 and -87.7 <= lo <= -80) or (25.13 <= la <= 25.98 and -80.88 <= lo <= -80.10): continue
-        if sum(1 for p in json.load(open(f)) if len(p) == 2) >= MINP: t.append(k)
-    return t
+        n = sum(1 for p in json.load(open(f)) if len(p) == 2)
+        if n >= MINP: t.append((n, k))
+    # --busiest-first: most homes first (for a partial run); otherwise sorted by tile name
+    if '--busiest-first' in sys.argv: t.sort(key=lambda x: -x[0])
+    return [k for _, k in t]
 
 T = [k for k in tiles() if k not in SKIP]; mine = [k for i, k in enumerate(T) if i % nsh == shard]
 print(f'shard {shard}/{nsh}: {len(mine)} of {len(T)} tiles', flush=True)
@@ -32,7 +35,7 @@ for j, k in enumerate(mine):
     y, x = map(int, k.split('_')); x0, y0 = x / 20, y / 20
     PR.setup(x0, y0, x0 + 0.05, y0 + 0.05, YEAR)
     cs = [(round(a, 4), round(b, 4)) for b in np.arange(y0, y0 + 0.05 - 1e-9, 0.01) for a in np.arange(x0, x0 + 0.05 - 1e-9, 0.01)]
-    with ThreadPoolExecutor(4) as ex: res = list(ex.map(PR.chunk, cs))
+    with ThreadPoolExecutor(int(os.environ.get('POND_THREADS', '4'))) as ex: res = list(ex.map(PR.chunk, cs))
     with open(f'{out}/{k}.jsonl', 'w') as o:
         for r in res:
             for p in (r or []): o.write(json.dumps(p) + '\n')

@@ -3,9 +3,9 @@ Drops the given ponds (indices on psheet.py's sheet: random.seed(7) sample), the
 docs/data/ponds/<y>_<x>.json (0.05-degree tiles keyed by the pond centre) as {"i": id, "g": [ring]} with ring
 [[lat, lon], ...]. A pond already in a tile (same id) is replaced, so re-running an area doesn't duplicate."""
 import sys, os, json, math, random
-wd = sys.argv[1]; drop = {int(x) for x in sys.argv[2:]}
+wd = sys.argv[1]; ALL = '--all' in sys.argv; drop = {int(x) for x in sys.argv[2:] if x != '--all'}  # --all: indices are file order (psheet.py --all)
 P = [json.loads(l) for l in open(wd + '/ponds.jsonl')]
-random.seed(7); pick = random.sample(P, min(48, len(P)))
+random.seed(7); pick = list(P) if ALL else random.sample(P, min(48, len(P)))
 bad = {(pick[i][0], pick[i][1]) for i in drop}
 P = [p for p in P if (p[0], p[1]) not in bad]
 D = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'docs', 'data', 'ponds'); os.makedirs(D, exist_ok=True)
